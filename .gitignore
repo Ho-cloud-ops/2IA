@@ -1,0 +1,13 @@
+
+# Dépendances
+node_modules/
+
+# Fichiers générés
+.next/
+dist/
+build/
+
+# Variables d'environnement
+.env
+.env.local
+.env.*.local
