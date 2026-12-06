@@ -25,6 +25,15 @@ const CHANNELS: {
   envVar: string;
 }[] = [
   {
+    id: "freellmapi",
+    label: "FreeLLMAPI",
+    models: "Routeur local multi-fournisseurs (127.0.0.1:31415/v1)",
+    placeholder: "freellmapi-…",
+    docs: "http://127.0.0.1:31415",
+    docsLabel: "127.0.0.1:31415",
+    envVar: "FREELLMAPI_API_KEY",
+  },
+  {
     id: "openrouter",
     label: "OpenRouter",
     models: "Modèles gratuits et modèles premium routés",
@@ -359,7 +368,7 @@ export function SettingsView() {
           />
           <Layer
             title="Adaptateurs LLM"
-            stack="OpenRouter"
+            stack="FreeLLMAPI · OpenRouter"
             detail="Contrat unique messages/température/max_tokens, parsing SSE par fournisseur, normalisation de l'usage."
           />
           <Layer

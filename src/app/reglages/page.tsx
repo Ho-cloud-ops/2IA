@@ -5,7 +5,7 @@ import { SettingsView } from "@/components/settings/settings-view";
 export const metadata: Metadata = {
   title: "Clés & réglages — 2AI",
   description:
-    "Bring Your Own Key : saisissez votre clé OpenRouter. Elle n'est jamais stockée côté serveur.",
+    "Bring Your Own Key : saisissez votre clé FreeLLMAPI ou OpenRouter. Elle n'est jamais stockée côté serveur.",
 };
 
 export const dynamic = "force-dynamic";

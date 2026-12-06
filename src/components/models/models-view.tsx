@@ -72,7 +72,7 @@ export function ModelsView() {
       <SectionHeading
         eyebrow="Catalogue"
         title={`${models.length} modèles, un seul point d'entrée`}
-        description="Les modèles gratuits passent par l'API unique OpenRouter (quota partagé, protégé par rate limiting). Les modèles premium sont appelés en direct via les SDK HTTP d'Anthropic, OpenAI et Mistral avec votre propre clé."
+        description="Les modèles gratuits passent par le routeur local FreeLLMAPI ou l'API OpenRouter (quota partagé, protégé par rate limiting). Les modèles premium utilisent votre propre clé (BYOK)."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <span className="chip flex items-center gap-1.5 border-mint/30 text-mint">

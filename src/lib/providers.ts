@@ -1,4 +1,4 @@
-import { CHANNEL_ENV_KEY, type Channel, type ModelDef } from "./models";
+import { CHANNEL_ENV_KEY, CHANNEL_LABEL, type Channel, type ModelDef } from "./models";
 import { estimateTokens } from "./metrics";
 export type ChatMessage = {
   role: "system" | "user" | "assistant";
@@ -34,8 +34,25 @@ export class ProviderError extends Error {
   }
 }
 
-const ENDPOINTS: Record<Channel, string> = {
-  openrouter: "https://openrouter.ai/api/v1/chat/completions",
+function freellmapiEndpoint(): string {
+  const base = (process.env.FREELLMAPI_BASE_URL ?? "http://127.0.0.1:31415/v1").trim().replace(/\/+$/, "");
+  return base.endsWith("/chat/completions") ? base : `${base}/chat/completions`;
+}
+
+function endpointFor(channel: Channel): string {
+  if (channel === "freellmapi") return freellmapiEndpoint();
+  return "https://openrouter.ai/api/v1/chat/completions";
+}
+
+/** Correspondance optionnelle si une clé `freellmapi-…` est utilisée avec un ID OpenRouter. */
+const FREELLMAPI_ALIASES: Record<string, string> = {
+  "meta-llama/llama-3.3-70b-instruct": "llama-3.3-70b",
+  "google/gemini-2.0-flash-exp:free": "gemini-flash",
+  "google/gemini-2.5-flash-lite:free": "gemini-3.5-flash-lite",
+  "mistralai/mistral-small-3.2-24b-instruct:free": "mistral-small-3.2-24b",
+  "mistralai/mistral-large": "mistral-large-4",
+  "anthropic/claude-3.5-sonnet": "claude-sonnet-4-5",
+  "anthropic/claude-3.5-haiku": "claude-haiku-4-5",
 };
 
 const APP_URL = "https://2ai.local";
@@ -122,23 +139,33 @@ async function readError(response: Response, channel: Channel): Promise<never> {
         : response.status === 402
           ? "Crédit insuffisant sur le compte fournisseur (402)."
           : "";
+  const label = CHANNEL_LABEL[channel];
   throw new ProviderError(
-    `OpenRouter ${response.status} — ${String(message).slice(0, 220)}${hint ? ` ${hint}` : ""}`,
+    `${label} ${response.status} — ${String(message).slice(0, 220)}${hint ? ` ${hint}` : ""}`,
     response.status,
   );
 }
 
-function openAiCompatRequest(params: RunParams, stream: boolean) {
+function openAiCompatRequest(params: RunParams, stream: boolean, key: string) {
   const { model, messages, temperature, maxTokens } = params;
+  const useFreellmapi = model.channel === "freellmapi" || key.startsWith("freellmapi-");
+  const effectiveChannel: Channel = useFreellmapi ? "freellmapi" : model.channel;
+  const effectiveModelId =
+    useFreellmapi && model.channel !== "freellmapi"
+      ? (FREELLMAPI_ALIASES[model.id] ?? "auto")
+      : model.id;
+
   return {
-    url: ENDPOINTS[model.channel],
+    channel: effectiveChannel,
+    url: endpointFor(effectiveChannel),
     headers: {
       "Content-Type": "application/json",
-      "HTTP-Referer": APP_URL,
-      "X-Title": APP_TITLE,
+      ...(effectiveChannel === "openrouter"
+        ? { "HTTP-Referer": APP_URL, "X-Title": APP_TITLE }
+        : {}),
     },
     body: {
-      model: model.id,
+      model: effectiveModelId,
       messages,
       temperature,
       max_tokens: maxTokens,
@@ -146,6 +173,18 @@ function openAiCompatRequest(params: RunParams, stream: boolean) {
       ...(stream ? { stream_options: { include_usage: true } } : {}),
     },
   };
+}
+
+function wrapFetchError(err: unknown, channel: Channel): never {
+  if (err instanceof ProviderError) throw err;
+  const msg = err instanceof Error ? err.message : String(err);
+  if (channel === "freellmapi") {
+    throw new ProviderError(
+      `Impossible de joindre FreeLLMAPI (${freellmapiEndpoint()}). Vérifiez que l'application FreeLLMAPI est démarrée (${msg}).`,
+      502,
+    );
+  }
+  throw new ProviderError(`${CHANNEL_LABEL[channel]} inaccessible : ${msg}`, 502);
 }
 
 function authHeader(model: ModelDef, key: string): Record<string, string> {
@@ -160,17 +199,22 @@ export async function completeOnce(params: RunParams): Promise<CompletionOutcome
     throw new ProviderError("Clé API manquante. Veuillez configurer une clé dans les réglages.", 401);
   }
 
-  const req = openAiCompatRequest(params, false);
+  const req = openAiCompatRequest(params, false, key);
 
-  const response = await fetch(req.url, {
-    method: "POST",
-    headers: { ...req.headers, ...authHeader(params.model, key) },
-    body: JSON.stringify(req.body),
-    signal: timeoutSignal(75_000, params.signal),
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(req.url, {
+      method: "POST",
+      headers: { ...req.headers, ...authHeader(params.model, key) },
+      body: JSON.stringify(req.body),
+      signal: timeoutSignal(75_000, params.signal),
+      cache: "no-store",
+    });
+  } catch (err) {
+    wrapFetchError(err, req.channel);
+  }
 
-  if (!response.ok) await readError(response, params.model.channel);
+  if (!response.ok) await readError(response, req.channel);
   const json: any = await response.json();
   const latencyMs = Math.round(performance.now() - started);
 
@@ -200,21 +244,26 @@ export async function completeStream(
     throw new ProviderError("Clé API manquante. Veuillez configurer une clé dans les réglages.", 401);
   }
 
-  const req = openAiCompatRequest(params, true);
+  const req = openAiCompatRequest(params, true, key);
 
-  const response = await fetch(req.url, {
-    method: "POST",
-    headers: {
-      ...req.headers,
-      ...authHeader(params.model, key),
-      Accept: "text/event-stream",
-    },
-    body: JSON.stringify(req.body),
-    signal: timeoutSignal(120_000, params.signal),
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(req.url, {
+      method: "POST",
+      headers: {
+        ...req.headers,
+        ...authHeader(params.model, key),
+        Accept: "text/event-stream",
+      },
+      body: JSON.stringify(req.body),
+      signal: timeoutSignal(120_000, params.signal),
+      cache: "no-store",
+    });
+  } catch (err) {
+    wrapFetchError(err, req.channel);
+  }
 
-  if (!response.ok) await readError(response, params.model.channel);
+  if (!response.ok) await readError(response, req.channel);
 
   let promptTokens = 0;
   let completionTokens = 0;

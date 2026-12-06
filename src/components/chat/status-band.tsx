@@ -63,7 +63,13 @@ export function StatusBand() {
       icon: <IconBolt className="h-3.5 w-3.5" />,
       label: "quota restant",
       value: `${freeLeft}`,
-      hint: `appels gratuits aujourd'hui · ${channels.openrouter ? "OpenRouter actif" : "simulation"}`,
+      hint: `appels gratuits aujourd'hui · ${
+        channels.freellmapi
+          ? "FreeLLMAPI actif"
+          : channels.openrouter
+            ? "OpenRouter actif"
+            : "clé requise"
+      }`,
       tone: "text-mint",
     },
   ];

@@ -1,4 +1,4 @@
-export type Channel = "openrouter";
+export type Channel = "freellmapi" | "openrouter";
 
 export type ModelDef = {
   id: string;
@@ -20,6 +20,232 @@ export type ModelDef = {
 };
 
 export const MODELS: ModelDef[] = [
+  // ————————————————————————————— FreeLLMAPI (routeur local) —————————————————————————————
+  {
+    id: "gemini-3.5-flash-lite",
+    name: "Gemini 3.5 Flash-Lite",
+    vendor: "Google (FreeLLMAPI)",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 800000,
+    maxOutput: 8192,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 650,
+    tags: ["rapide", "économique", "long contexte"],
+    blurb:
+      "Modèle Google très réactif via FreeLLMAPI, idéal pour les réponses rapides et les tests en série.",
+    color: "#6FD3E3",
+  },
+  {
+    id: "gemini-flash",
+    name: "Gemini Flash",
+    vendor: "Google (FreeLLMAPI)",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 1000000,
+    maxOutput: 8192,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 950,
+    tags: ["polyvalent", "rapide", "long contexte"],
+    blurb:
+      "Alias Gemini Flash toujours à jour sur FreeLLMAPI : bon équilibre entre vitesse, qualité et contexte long.",
+    color: "#7FB2FF",
+  },
+  {
+    id: "gemini-flash-lite",
+    name: "Gemini Flash-Lite",
+    vendor: "Google (FreeLLMAPI)",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 1000000,
+    maxOutput: 8192,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 600,
+    tags: ["rapide", "léger"],
+    blurb:
+      "Variante Flash-Lite la plus rapide disponible sur le routeur FreeLLMAPI.",
+    color: "#8FD6C0",
+  },
+  {
+    id: "gemini-3.8-flash",
+    name: "Gemini 3.8 Flash",
+    vendor: "Google (FreeLLMAPI)",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 838860,
+    maxOutput: 8192,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 1100,
+    tags: ["raisonnement", "long contexte"],
+    blurb:
+      "Génération récente Gemini Flash sur FreeLLMAPI, performante sur le raisonnement et l'analyse.",
+    color: "#5EA1FF",
+  },
+  {
+    id: "claude-sonnet-4-5",
+    name: "Claude Sonnet 4.5 (slot)",
+    vendor: "FreeLLMAPI Router",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 104857,
+    maxOutput: 8192,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 1300,
+    tags: ["auto-routé", "code", "rédaction"],
+    blurb:
+      "Slot Sonnet de FreeLLMAPI : routé automatiquement vers le meilleur modèle gratuit disponible.",
+    color: "#E8A33D",
+  },
+  {
+    id: "claude-haiku-4-5",
+    name: "Claude Haiku 4.5 (slot)",
+    vendor: "FreeLLMAPI Router",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 104857,
+    maxOutput: 4096,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 800,
+    tags: ["auto-routé", "rapide"],
+    blurb:
+      "Slot Haiku de FreeLLMAPI : privilégie les modèles gratuits les plus rapides.",
+    color: "#F2C14E",
+  },
+  {
+    id: "claude-opus-4-5",
+    name: "Claude Opus 4.5 (slot)",
+    vendor: "FreeLLMAPI Router",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 104857,
+    maxOutput: 8192,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 1800,
+    tags: ["auto-routé", "raisonnement"],
+    blurb:
+      "Slot Opus de FreeLLMAPI : sélectionne un grand modèle gratuit capable de raisonnement avancé.",
+    color: "#E38FB2",
+  },
+  {
+    id: "llama-3.3-70b",
+    name: "Llama 3.3 70B (FreeLLMAPI)",
+    vendor: "Meta (FreeLLMAPI)",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 104857,
+    maxOutput: 4096,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 1400,
+    tags: ["polyvalent", "open source"],
+    blurb:
+      "Llama 3.3 70B servi via FreeLLMAPI (selon disponibilité des fournisseurs gratuits configurés).",
+    color: "#E8A33D",
+  },
+  {
+    id: "mistral-small-3.2-24b",
+    name: "Mistral Small 3.2 24B (FreeLLMAPI)",
+    vendor: "Mistral AI (FreeLLMAPI)",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 104857,
+    maxOutput: 4096,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 900,
+    tags: ["français", "rapide", "open source"],
+    blurb:
+      "Mistral Small 3.2 24B routé via FreeLLMAPI, très à l'aise en français.",
+    color: "#FF9F6B",
+  },
+  {
+    id: "qwen3.8-27b",
+    name: "Qwen 3.8 27B",
+    vendor: "Alibaba (FreeLLMAPI)",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 209600,
+    maxOutput: 4096,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 1500,
+    tags: ["code", "multilingue", "open source"],
+    blurb:
+      "Modèle Qwen 3.8 27B via FreeLLMAPI : solide en programmation et tâches multilingues.",
+    color: "#B8A6FF",
+  },
+  {
+    id: "gemma-4-31b",
+    name: "Gemma 4 31B",
+    vendor: "Google (FreeLLMAPI)",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 209715,
+    maxOutput: 4096,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 1400,
+    tags: ["open source", "polyvalent"],
+    blurb:
+      "Modèle ouvert Gemma 4 31B accessible gratuitement via le routeur FreeLLMAPI.",
+    color: "#6FE3B1",
+  },
+  {
+    id: "gpt-oss-120b",
+    name: "GPT OSS 120B",
+    vendor: "OpenAI OSS (FreeLLMAPI)",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 104857,
+    maxOutput: 4096,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 1900,
+    tags: ["raisonnement", "open source"],
+    blurb:
+      "Grand modèle ouvert 120B paramètres routé via FreeLLMAPI.",
+    color: "#9BE36F",
+  },
+  {
+    id: "auto",
+    name: "Auto (FreeLLMAPI)",
+    vendor: "FreeLLMAPI Router",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 104857,
+    maxOutput: 4096,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 1500,
+    tags: ["auto-routé", "failover"],
+    blurb:
+      "Routeur intelligent FreeLLMAPI qui choisit automatiquement le meilleur modèle disponible.",
+    color: "#6FE3B1",
+  },
+  {
+    id: "fusion",
+    name: "Fusion (Panel + Juge)",
+    vendor: "FreeLLMAPI Router",
+    channel: "freellmapi",
+    free: true,
+    contextWindow: 104857,
+    maxOutput: 4096,
+    promptPrice: 0,
+    completionPrice: 0,
+    refLatencyMs: 3500,
+    tags: ["multi-modèles", "synthèse"],
+    blurb:
+      "Interroge plusieurs modèles en parallèle sur FreeLLMAPI puis synthétise la meilleure réponse.",
+    color: "#E38FB2",
+  },
+  // ————————————————————————————— OpenRouter —————————————————————————————
   {
     id: "meta-llama/llama-3.3-70b-instruct",
     name: "Llama 3.3 70B",
@@ -276,10 +502,12 @@ export function getModel(id: string): ModelDef | undefined {
 
 /** Clé d'environnement serveur attendue pour chaque canal. */
 export const CHANNEL_ENV_KEY: Record<Channel, string> = {
+  freellmapi: "FREELLMAPI_API_KEY",
   openrouter: "OPENROUTER_API_KEY",
 };
 
 export const CHANNEL_LABEL: Record<Channel, string> = {
+  freellmapi: "FreeLLMAPI",
   openrouter: "OpenRouter",
 };
 

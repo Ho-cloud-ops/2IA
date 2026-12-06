@@ -66,9 +66,9 @@ export function CompareView() {
     useApp();
 
   const [selected, setSelected] = useState<string[]>([
-    "meta-llama/llama-3.3-70b-instruct",
-    "deepseek/deepseek-r1:free",
-    "google/gemini-2.0-flash-exp:free",
+    "gemini-3.5-flash-lite",
+    "gemini-flash",
+    "claude-sonnet-4-5",
   ]);
   const [prompt, setPrompt] = useState(PRESETS[0]!.prompt);
   const [results, setResults] = useState<CompareResult[] | null>(null);

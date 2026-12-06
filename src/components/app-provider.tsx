@@ -122,7 +122,7 @@ function makeClientId(): string {
   return id;
 }
 
-const DEFAULT_MODEL_ID = "meta-llama/llama-3.3-70b-instruct";
+const DEFAULT_MODEL_ID = "gemini-3.5-flash-lite";
 
 const DEFAULT_SETTINGS: Settings = {
   temperature: 0.7,
@@ -147,6 +147,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [clientId, setClientId] = useState("");
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [channels, setChannels] = useState<Record<Channel, boolean>>({
+    freellmapi: false,
     openrouter: false,
   });
   const [config, setConfig] = useState<AppContextValue["config"]>({
